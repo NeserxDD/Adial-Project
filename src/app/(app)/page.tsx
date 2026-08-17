@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { getTaskOccurrencesForDate, getEventsForDate } from "@/lib/planner/queries";
-import { getBillsWithNextDue, type BillWithNextDue } from "@/lib/finance/queries";
+import { getAllTransactions, getBillsWithNextDue, type BillWithNextDue } from "@/lib/finance/queries";
+import { computeTotals } from "@/lib/finance/summary";
 import { formatCurrency } from "@/lib/finance/types";
 import { getListsWithItems } from "@/lib/lists/queries";
 import { getJournalEntry } from "@/lib/notes/queries";
 import { promptForDate } from "@/lib/notes/types";
 import { toggleTask } from "@/lib/planner/actions";
 import { toggleItem } from "@/lib/lists/actions";
-import { dateKey } from "@/lib/dates";
+import { dateKey, monthKey } from "@/lib/dates";
 
 function dueLabel(dueKey: string): string {
   const due = new Date(`${dueKey}T00:00:00`);
@@ -72,15 +73,23 @@ export default async function TodayPage() {
     new Date(now.getFullYear(), now.getMonth(), now.getDate() + 7)
   );
 
-  const [occurrences, events, bills, listsData, journal] = await Promise.all([
-    getTaskOccurrencesForDate(now),
-    getEventsForDate(now),
-    getBillsWithNextDue(),
-    getListsWithItems(),
-    getJournalEntry(todayKey),
-  ]);
+  const [occurrences, events, bills, listsData, journal, allTransactions] =
+    await Promise.all([
+      getTaskOccurrencesForDate(now),
+      getEventsForDate(now),
+      getBillsWithNextDue(),
+      getListsWithItems(),
+      getJournalEntry(todayKey),
+      getAllTransactions(),
+    ]);
 
   const tasks = occurrences.filter((o) => !o.task.completed);
+
+  const monthPrefix = `${monthKey(now.getFullYear(), now.getMonth())}-`;
+  const monthTotals = computeTotals(
+    allTransactions.filter((tx) => tx.date.startsWith(monthPrefix))
+  );
+  const totals = computeTotals(allTransactions);
 
   const upcomingBills = bills
     .filter((b: BillWithNextDue) => !b.paid && (b.overdue || b.next_due <= soonKey))
@@ -245,6 +254,46 @@ export default async function TodayPage() {
         </div>
 
         <div className="space-y-6">
+          <Card
+            title="Money"
+            action={
+              <Link
+                href="/finance"
+                className="font-mono text-[10px] uppercase tracking-[0.15em] text-accent hover:underline"
+              >
+                Finance →
+              </Link>
+            }
+          >
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
+                  Month
+                </span>
+                <span className="font-display text-lg text-accent">
+                  +{formatCurrency(monthTotals.income)}
+                </span>
+                <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
+                  −{formatCurrency(monthTotals.spent)}
+                </span>
+                <span className="ml-auto font-display text-xl">
+                  {formatCurrency(monthTotals.net)}
+                </span>
+              </div>
+              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-t border-border pt-2">
+                <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
+                  All time
+                </span>
+                <span className="font-display text-lg text-accent">
+                  +{formatCurrency(totals.income)}
+                </span>
+                <span className="ml-auto font-display text-xl">
+                  {formatCurrency(totals.net)}
+                </span>
+              </div>
+            </div>
+          </Card>
+
           <Card title="Bills">
             {upcomingBills.length > 0 ? (
               <ul className="space-y-2">

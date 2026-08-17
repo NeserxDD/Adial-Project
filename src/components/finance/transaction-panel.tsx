@@ -8,6 +8,7 @@ import {
   type ActionResult,
 } from "@/lib/finance/actions";
 import { formatCurrency, formatDate, type Transaction } from "@/lib/finance/types";
+import { CATEGORY_SUGGESTIONS } from "@/lib/finance/types";
 import { dateKey } from "@/lib/dates";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
@@ -58,12 +59,21 @@ export function TransactionPanel({ transactions }: TransactionPanelProps) {
 
         <div className="grid grid-cols-[1fr_1fr] gap-3">
           <Field label="Category">
-            <Input name="category" placeholder="e.g. Groceries" />
+            <Input name="category" list="tx-categories" placeholder="Pick or type" />
+            <datalist id="tx-categories">
+              {CATEGORY_SUGGESTIONS.map((c) => (
+                <option key={c} value={c} />
+              ))}
+            </datalist>
           </Field>
           <Field label="Date">
             <Input name="date" type="date" defaultValue={dateKey(new Date())} />
           </Field>
         </div>
+
+        <Field label="Description">
+          <Input name="description" placeholder="e.g. Weekly groceries" />
+        </Field>
 
         <Button type="submit" disabled={pending} className="w-full">
           {pending ? "Adding…" : "Add transaction"}
@@ -78,9 +88,10 @@ export function TransactionPanel({ transactions }: TransactionPanelProps) {
           >
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm text-foreground">
-                {tx.category ?? "Uncategorized"}
+                {tx.description ?? tx.category ?? "Uncategorized"}
               </p>
               <p className="mt-0.5 font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
+                {tx.description ? `${tx.category ?? "Uncategorized"} · ` : ""}
                 {formatDate(tx.date)}
               </p>
             </div>

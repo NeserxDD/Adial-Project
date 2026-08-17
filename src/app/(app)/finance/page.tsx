@@ -4,6 +4,7 @@ import { BillsPanel } from "@/components/finance/bills-panel";
 import {
   computeSummary,
   getBillsWithNextDue,
+  getTotals,
   getTransactionsForMonth,
 } from "@/lib/finance/queries";
 import { parseMonthKey } from "@/lib/dates";
@@ -22,9 +23,10 @@ export default async function FinancePage({
   const viewYear = parsed?.year ?? now.getFullYear();
   const viewMonth = parsed?.month ?? now.getMonth();
 
-  const [transactions, bills] = await Promise.all([
+  const [transactions, bills, totals] = await Promise.all([
     getTransactionsForMonth(new Date(viewYear, viewMonth, 1)),
     getBillsWithNextDue(),
+    getTotals(),
   ]);
 
   const summary = computeSummary(transactions);
@@ -40,7 +42,7 @@ export default async function FinancePage({
         </h1>
       </div>
 
-      <Summary year={viewYear} month={viewMonth} summary={summary} />
+      <Summary year={viewYear} month={viewMonth} summary={summary} totals={totals} />
 
       <div className="grid gap-6 lg:grid-cols-2">
         <TransactionPanel transactions={transactions} />

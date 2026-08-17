@@ -5,7 +5,11 @@ import {
   monthKey,
   parseDateKey,
 } from "@/lib/dates";
+import { computeTotals, type Totals } from "./summary";
 import type { Bill, Transaction } from "./types";
+
+export { computeSummary } from "./summary";
+export type { MonthlySummary, Totals } from "./summary";
 
 export async function getTransactionsForMonth(
   month: Date
@@ -26,33 +30,20 @@ export async function getTransactionsForMonth(
   return (data ?? []) as Transaction[];
 }
 
-export interface MonthlySummary {
-  income: number;
-  spent: number;
-  net: number;
-  byCategory: { category: string; amount: number }[];
+export async function getAllTransactions(): Promise<Transaction[]> {
+  const { supabase } = await requireUser();
+
+  const { data, error } = await supabase
+    .from("transactions")
+    .select("id, amount, type, category, description, date, created_at")
+    .order("date", { ascending: false });
+
+  if (error) throw error;
+  return (data ?? []) as Transaction[];
 }
 
-export function computeSummary(transactions: Transaction[]): MonthlySummary {
-  let income = 0;
-  let spent = 0;
-  const categoryTotals = new Map<string, number>();
-
-  for (const tx of transactions) {
-    if (tx.type === "income") {
-      income += tx.amount;
-    } else {
-      spent += tx.amount;
-      const key = tx.category ?? "Uncategorized";
-      categoryTotals.set(key, (categoryTotals.get(key) ?? 0) + tx.amount);
-    }
-  }
-
-  const byCategory = [...categoryTotals.entries()]
-    .map(([category, amount]) => ({ category, amount }))
-    .sort((a, b) => b.amount - a.amount);
-
-  return { income, spent, net: income - spent, byCategory };
+export async function getTotals(): Promise<Totals> {
+  return computeTotals(await getAllTransactions());
 }
 
 export interface BillWithNextDue extends Bill {

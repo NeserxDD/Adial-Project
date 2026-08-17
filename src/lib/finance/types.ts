@@ -7,9 +7,22 @@ export interface Transaction {
   amount: number;
   type: TxType;
   category: string | null;
+  description: string | null;
   date: string;
   created_at: string;
 }
+
+export const CATEGORY_SUGGESTIONS = [
+  "Groceries",
+  "Rent",
+  "Utilities",
+  "Bills",
+  "Transport",
+  "Dining",
+  "Entertainment",
+  "Health",
+  "Other",
+] as const;
 
 export interface Bill {
   id: string;

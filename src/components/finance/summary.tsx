@@ -1,15 +1,16 @@
 import Link from "next/link";
 import { monthKey, monthKeyOffset } from "@/lib/dates";
 import { formatCurrency } from "@/lib/finance/types";
-import type { MonthlySummary } from "@/lib/finance/queries";
+import type { MonthlySummary, Totals } from "@/lib/finance/queries";
 
 interface SummaryProps {
   year: number;
   month: number;
   summary: MonthlySummary;
+  totals: Totals;
 }
 
-export function Summary({ year, month, summary }: SummaryProps) {
+export function Summary({ year, month, summary, totals }: SummaryProps) {
   const current = new Date();
   const currentKey = monthKey(current.getFullYear(), current.getMonth());
 
@@ -79,6 +80,31 @@ export function Summary({ year, month, summary }: SummaryProps) {
             </p>
           </div>
         ))}
+      </div>
+
+      <div className="grid grid-cols-2 gap-3">
+        <div className="rounded-2xl border border-dashed border-border bg-background p-4">
+          <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted">
+            All time · Total income
+          </p>
+          <p className="mt-1 font-display text-xl text-foreground">
+            {formatCurrency(totals.income)}
+          </p>
+        </div>
+        <div className="rounded-2xl border border-dashed border-border bg-background p-4">
+          <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted">
+            All time · Total net
+          </p>
+          <p
+            className={`mt-1 font-display text-xl ${
+              totals.net >= 0
+                ? "text-foreground"
+                : "text-red-600 dark:text-red-400"
+            }`}
+          >
+            {formatCurrency(Math.abs(totals.net))}
+          </p>
+        </div>
       </div>
 
       {summary.byCategory.length > 0 ? (

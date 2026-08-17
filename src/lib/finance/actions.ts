@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/supabase/user";
+import { dateKey } from "@/lib/dates";
 import type { Recurrence } from "@/lib/planner/types";
 
 export type ActionResult = { error?: string };
@@ -33,6 +34,7 @@ export async function createTransaction(
   }
 
   const category = String(formData.get("category") ?? "").trim() || null;
+  const description = String(formData.get("description") ?? "").trim() || null;
   const date = String(formData.get("date") ?? "").trim() || null;
 
   const { error } = await supabase.from("transactions").insert({
@@ -40,6 +42,7 @@ export async function createTransaction(
     amount,
     type,
     category,
+    description,
     date,
   });
 
@@ -120,6 +123,34 @@ export async function toggleBillPaid(formData: FormData): Promise<void> {
   const paid = formData.get("paid") === "true";
 
   await supabase.from("bills").update({ paid }).eq("id", id);
+  revalidatePath("/finance");
+  revalidatePath("/");
+}
+
+export async function payBill(formData: FormData): Promise<void> {
+  const { supabase, user } = await requireUser();
+
+  const id = String(formData.get("id") ?? "");
+  if (!id) return;
+
+  const { data: bill } = await supabase
+    .from("bills")
+    .select("id, name, amount")
+    .eq("id", id)
+    .single();
+
+  if (!bill) return;
+
+  await supabase.from("transactions").insert({
+    user_id: user.id,
+    amount: bill.amount,
+    type: "expense",
+    category: "Bills",
+    description: bill.name,
+    date: dateKey(new Date()),
+  });
+
+  await supabase.from("bills").update({ paid: true }).eq("id", id);
   revalidatePath("/finance");
   revalidatePath("/");
 }

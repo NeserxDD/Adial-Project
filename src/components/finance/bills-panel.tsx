@@ -5,6 +5,7 @@ import { useActionState } from "react";
 import {
   createBill,
   deleteBill,
+  payBill,
   toggleBillPaid,
   updateBill,
   type ActionResult,
@@ -126,6 +127,18 @@ function BillRow({ bill }: { bill: BillWithNextDue }) {
       <span className="font-mono text-sm text-foreground">
         {formatCurrency(bill.amount)}
       </span>
+
+      {!bill.paid ? (
+        <form action={payBill}>
+          <input type="hidden" name="id" value={bill.id} />
+          <Button
+            type="submit"
+            className="px-2 font-mono text-[10px] uppercase tracking-[0.12em]"
+          >
+            Pay
+          </Button>
+        </form>
+      ) : null}
 
       <Button
         type="button"

@@ -23,6 +23,7 @@ export async function createList(
 
   if (error) return { error: error.message };
   revalidatePath("/grocery");
+  revalidatePath("/");
   return {};
 }
 
@@ -35,6 +36,7 @@ export async function renameList(formData: FormData): Promise<void> {
 
   await supabase.from("grocery_lists").update({ name }).eq("id", id);
   revalidatePath("/grocery");
+  revalidatePath("/");
 }
 
 export async function deleteList(formData: FormData): Promise<void> {
@@ -45,6 +47,7 @@ export async function deleteList(formData: FormData): Promise<void> {
 
   await supabase.from("grocery_lists").delete().eq("id", id);
   revalidatePath("/grocery");
+  revalidatePath("/");
 }
 
 export async function createItem(
@@ -69,6 +72,7 @@ export async function createItem(
 
   if (error) return { error: error.message };
   revalidatePath("/grocery");
+  revalidatePath("/");
   return {};
 }
 
@@ -80,6 +84,7 @@ export async function toggleItem(formData: FormData): Promise<void> {
 
   await supabase.from("grocery_items").update({ checked }).eq("id", id);
   revalidatePath("/grocery");
+  revalidatePath("/");
 }
 
 export async function deleteItem(formData: FormData): Promise<void> {
@@ -90,6 +95,7 @@ export async function deleteItem(formData: FormData): Promise<void> {
 
   await supabase.from("grocery_items").delete().eq("id", id);
   revalidatePath("/grocery");
+  revalidatePath("/");
 }
 
 async function copyItems(
@@ -139,6 +145,7 @@ export async function saveAsTemplate(formData: FormData): Promise<void> {
     await copyItems(listId, template.id);
   }
   revalidatePath("/grocery");
+  revalidatePath("/");
 }
 
 export async function useTemplate(formData: FormData): Promise<void> {
@@ -165,6 +172,7 @@ export async function useTemplate(formData: FormData): Promise<void> {
   if (list) {
     await copyItems(templateId, list.id);
     revalidatePath("/grocery");
+  revalidatePath("/");
     redirect(`/grocery?list=${list.id}`);
   }
 }
@@ -199,5 +207,6 @@ export async function createListFromTemplate(
 
   await copyItems(templateId, list.id);
   revalidatePath("/grocery");
+  revalidatePath("/");
   return {};
 }

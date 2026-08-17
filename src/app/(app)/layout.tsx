@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { getNotifications } from "@/lib/notifications";
 import { Sidebar } from "@/components/shell/sidebar";
 
 export default async function AppLayout({
@@ -16,9 +17,11 @@ export default async function AppLayout({
     redirect("/login");
   }
 
+  const notifications = await getNotifications();
+
   return (
     <div className="flex min-h-dvh flex-col">
-      <Sidebar />
+      <Sidebar notifications={notifications} />
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:py-8">
         {children}
       </main>

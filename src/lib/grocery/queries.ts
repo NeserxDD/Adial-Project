@@ -46,6 +46,24 @@ export interface GroceryData {
   items: GroceryItem[];
 }
 
+export interface ActiveList {
+  list: GroceryList;
+  unchecked: GroceryItem[];
+  checkedCount: number;
+}
+
+export async function getActiveList(): Promise<ActiveList | null> {
+  const lists = await getLists();
+  if (lists.length === 0) return null;
+  const list = lists[0];
+  const items = await getItemsForList(list.id);
+  return {
+    list,
+    unchecked: items.filter((i) => !i.checked),
+    checkedCount: items.length - items.filter((i) => !i.checked).length,
+  };
+}
+
 export async function getGroceryData(listId: string | null): Promise<GroceryData> {
   const [lists, templates] = await Promise.all([getLists(), getTemplates()]);
 

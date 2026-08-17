@@ -36,6 +36,7 @@ export async function createTask(
 
   if (error) return { error: error.message };
   revalidatePath("/planner");
+  revalidatePath("/");
   return {};
 }
 
@@ -57,6 +58,7 @@ export async function updateTask(formData: FormData): Promise<void> {
     .eq("id", id);
 
   revalidatePath("/planner");
+  revalidatePath("/");
 }
 
 export async function toggleTask(formData: FormData): Promise<void> {
@@ -68,6 +70,7 @@ export async function toggleTask(formData: FormData): Promise<void> {
   await supabase.from("tasks").update({ completed }).eq("id", id);
 
   revalidatePath("/planner");
+  revalidatePath("/");
 }
 
 export async function deleteTask(formData: FormData): Promise<void> {
@@ -79,6 +82,7 @@ export async function deleteTask(formData: FormData): Promise<void> {
   await supabase.from("tasks").delete().eq("id", id);
 
   revalidatePath("/planner");
+  revalidatePath("/");
 }
 
 export async function createEvent(
@@ -108,6 +112,7 @@ export async function createEvent(
 
   if (error) return { error: error.message };
   revalidatePath("/planner");
+  revalidatePath("/");
   return {};
 }
 
@@ -132,6 +137,7 @@ export async function updateEvent(formData: FormData): Promise<void> {
     .eq("id", id);
 
   revalidatePath("/planner");
+  revalidatePath("/");
 }
 
 export async function deleteEvent(formData: FormData): Promise<void> {
@@ -143,4 +149,5 @@ export async function deleteEvent(formData: FormData): Promise<void> {
   await supabase.from("events").delete().eq("id", id);
 
   revalidatePath("/planner");
+  revalidatePath("/");
 }

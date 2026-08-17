@@ -25,6 +25,7 @@ export async function createNote(): Promise<void> {
 
   if (data) {
     revalidatePath("/notes");
+    revalidatePath("/");
     redirect(`/notes?tab=notes&note=${data.id}`);
   }
 }
@@ -45,6 +46,7 @@ export async function updateNote(formData: FormData): Promise<void> {
     .eq("id", id);
 
   revalidatePath("/notes");
+  revalidatePath("/");
 }
 
 export async function deleteNote(formData: FormData): Promise<void> {
@@ -55,6 +57,7 @@ export async function deleteNote(formData: FormData): Promise<void> {
 
   await supabase.from("notes").delete().eq("id", id);
   revalidatePath("/notes");
+  revalidatePath("/");
 }
 
 export async function saveJournal(formData: FormData): Promise<void> {
@@ -71,4 +74,5 @@ export async function saveJournal(formData: FormData): Promise<void> {
   );
 
   revalidatePath("/notes");
+  revalidatePath("/");
 }

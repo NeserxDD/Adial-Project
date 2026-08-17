@@ -59,6 +59,36 @@ export async function getEventsForMonth(month: Date): Promise<PlannerEvent[]> {
   return (data ?? []) as PlannerEvent[];
 }
 
+export async function getTaskOccurrencesForDate(date: Date): Promise<Occurrence[]> {
+  const { supabase } = await requireUser();
+
+  const start = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+
+  const { data: tasks, error } = await supabase.from("tasks").select("*");
+
+  if (error) throw error;
+
+  const occurrences: Occurrence[] = [];
+  for (const task of tasks ?? []) {
+    if (!task.due_date) continue;
+    const base = parseDateKey(task.due_date);
+    if (task.recurrence) {
+      const due = occurrencesInRange(base, task.recurrence, start, start);
+      if (due.length > 0) {
+        occurrences.push({ task, dateKey: dateKey(due[0]) });
+      }
+    } else if (base.getTime() === start.getTime()) {
+      occurrences.push({ task, dateKey: task.due_date });
+    }
+  }
+
+  return occurrences.sort(
+    (a, b) =>
+      (a.task.due_time ?? "99").localeCompare(b.task.due_time ?? "99") ||
+      a.task.title.localeCompare(b.task.title)
+  );
+}
+
 export interface PlannerData {
   occurrences: Occurrence[];
   events: PlannerEvent[];

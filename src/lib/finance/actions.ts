@@ -45,6 +45,7 @@ export async function createTransaction(
 
   if (error) return { error: error.message };
   revalidatePath("/finance");
+  revalidatePath("/");
   return {};
 }
 
@@ -56,6 +57,7 @@ export async function deleteTransaction(formData: FormData): Promise<void> {
 
   await supabase.from("transactions").delete().eq("id", id);
   revalidatePath("/finance");
+  revalidatePath("/");
 }
 
 export async function createBill(
@@ -83,6 +85,7 @@ export async function createBill(
 
   if (error) return { error: error.message };
   revalidatePath("/finance");
+  revalidatePath("/");
   return {};
 }
 
@@ -107,6 +110,7 @@ export async function updateBill(formData: FormData): Promise<void> {
     .eq("id", id);
 
   revalidatePath("/finance");
+  revalidatePath("/");
 }
 
 export async function toggleBillPaid(formData: FormData): Promise<void> {
@@ -117,6 +121,7 @@ export async function toggleBillPaid(formData: FormData): Promise<void> {
 
   await supabase.from("bills").update({ paid }).eq("id", id);
   revalidatePath("/finance");
+  revalidatePath("/");
 }
 
 export async function deleteBill(formData: FormData): Promise<void> {
@@ -127,4 +132,5 @@ export async function deleteBill(formData: FormData): Promise<void> {
 
   await supabase.from("bills").delete().eq("id", id);
   revalidatePath("/finance");
+  revalidatePath("/");
 }

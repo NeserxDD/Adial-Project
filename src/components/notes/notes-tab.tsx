@@ -44,7 +44,7 @@ export function NotesTab({ notes, initialNoteId }: NotesTabProps) {
 
   return (
     <div className="grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
-      <div className="space-y-3">
+      <div className="min-w-0 space-y-3">
         <Input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
@@ -116,7 +116,7 @@ export function NotesTab({ notes, initialNoteId }: NotesTabProps) {
         </form>
       </div>
 
-      <div>
+      <div className="min-w-0">
         {selected ? (
           <div className="space-y-3 rounded-2xl border border-border bg-background p-5">
             <form action={updateNote} className="space-y-3">
@@ -138,7 +138,7 @@ export function NotesTab({ notes, initialNoteId }: NotesTabProps) {
                 defaultValue={selected.body ?? ""}
                 placeholder="Write something…"
                 rows={12}
-                className="w-full resize-y rounded-lg border border-border bg-background p-3 text-sm leading-relaxed outline-none transition-colors focus:border-accent"
+                className="w-full resize-y break-words rounded-lg border border-border bg-background p-3 text-sm leading-relaxed outline-none transition-colors focus:border-accent"
               />
               <Button type="submit">Save</Button>
             </form>

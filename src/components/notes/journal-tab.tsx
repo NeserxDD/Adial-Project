@@ -27,7 +27,7 @@ export function JournalTab({ date, entry, recent }: JournalTabProps) {
 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_280px]">
-      <div className="space-y-4">
+      <div className="min-w-0 space-y-4">
         <div>
           <p className="font-display text-xl text-accent">“{prompt}”</p>
           <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.2em] text-muted">
@@ -58,7 +58,7 @@ export function JournalTab({ date, entry, recent }: JournalTabProps) {
             }}
             placeholder="How was your day?"
             rows={14}
-            className="w-full resize-y rounded-2xl border border-border bg-background p-4 text-sm leading-relaxed outline-none transition-colors focus:border-accent"
+            className="w-full resize-y break-words rounded-2xl border border-border bg-background p-4 text-sm leading-relaxed outline-none transition-colors focus:border-accent"
           />
           <div className="flex items-center gap-3">
             <Button type="submit">Save entry</Button>
@@ -71,7 +71,7 @@ export function JournalTab({ date, entry, recent }: JournalTabProps) {
         </form>
       </div>
 
-      <div>
+      <div className="min-w-0">
         <h3 className="mb-2 font-mono text-[10px] uppercase tracking-[0.2em] text-muted">
           Past entries
         </h3>

@@ -21,7 +21,7 @@ export default async function ListsPage({
           Lists
         </p>
         <h1 className="mt-1 font-display text-4xl font-medium tracking-tight">
-          Lists
+          Anything, listed
         </h1>
       </div>
 

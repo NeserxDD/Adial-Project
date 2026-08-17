@@ -335,7 +335,7 @@ export default async function TodayPage() {
           <Card title="Journal">
             {journal ? (
               <div>
-                <p className="line-clamp-4 whitespace-pre-line text-sm text-foreground">
+                <p className="line-clamp-4 whitespace-pre-line break-words text-sm text-foreground">
                   {journal.body}
                 </p>
                 <Link

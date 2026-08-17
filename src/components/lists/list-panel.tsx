@@ -117,13 +117,13 @@ export function ListPanel({ list, items }: ListPanelProps) {
             </Button>
           </form>
         ) : (
-          <h2 className="min-w-0 flex-1 truncate font-display text-3xl tracking-tight">
+          <h2 className="min-w-0 flex-1 break-words font-display text-2xl tracking-tight sm:basis-auto sm:text-3xl">
             {list.name}
           </h2>
         )}
 
         {!renaming ? (
-          <div className="flex items-center gap-1">
+          <div className="flex flex-wrap items-center gap-1">
             <Button
               type="button"
               variant="ghost"

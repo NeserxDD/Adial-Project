@@ -144,7 +144,7 @@ export function Sidebar({ notifications }: { notifications: NotificationData }) 
                   onClick={() => setOpen(false)}
                   className="fixed inset-0 z-10 cursor-default"
                 />
-                <div className="absolute right-0 top-full z-20 mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-2xl border border-border bg-background p-2 shadow-xl">
+                <div className="fixed inset-x-4 top-16 z-20 rounded-2xl border border-border bg-background p-2 shadow-xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-80">
                   <p className="px-2 py-1 font-mono text-[10px] uppercase tracking-[0.2em] text-muted">
                     Notifications
                   </p>

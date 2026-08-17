@@ -117,7 +117,7 @@ export function ListPanel({ list, items }: ListPanelProps) {
             </Button>
           </form>
         ) : (
-          <h2 className="min-w-0 flex-1 break-words font-display text-2xl tracking-tight sm:basis-auto sm:text-3xl">
+          <h2 className="min-w-0 flex-1 basis-full break-words font-display text-2xl tracking-tight sm:basis-auto sm:text-3xl">
             {list.name}
           </h2>
         )}

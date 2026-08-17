@@ -66,37 +66,39 @@ export function Summary({ year, month, summary, totals }: SummaryProps) {
         ) : null}
       </div>
 
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 sm:gap-3">
         {cards.map((card) => (
           <div
             key={card.label}
-            className="rounded-2xl border border-border bg-background p-4"
+            className="flex items-baseline justify-between gap-2 rounded-2xl border border-border bg-background p-4 sm:block"
           >
             <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted">
               {card.label}
             </p>
-            <p className={`mt-1 font-display text-2xl ${card.className}`}>
+            <p
+              className={`mt-1 font-display text-lg tabular-nums sm:text-2xl ${card.className}`}
+            >
               {formatCurrency(Math.abs(card.value))}
             </p>
           </div>
         ))}
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
-        <div className="rounded-2xl border border-dashed border-border bg-background p-4">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3">
+        <div className="flex items-baseline justify-between gap-2 rounded-2xl border border-dashed border-border bg-background p-4 sm:block">
           <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted">
             All time · Total income
           </p>
-          <p className="mt-1 font-display text-xl text-foreground">
+          <p className="mt-1 font-display text-lg tabular-nums text-foreground sm:text-xl">
             {formatCurrency(totals.income)}
           </p>
         </div>
-        <div className="rounded-2xl border border-dashed border-border bg-background p-4">
+        <div className="flex items-baseline justify-between gap-2 rounded-2xl border border-dashed border-border bg-background p-4 sm:block">
           <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted">
             All time · Total net
           </p>
           <p
-            className={`mt-1 font-display text-xl ${
+            className={`mt-1 font-display text-lg tabular-nums sm:text-xl ${
               totals.net >= 0
                 ? "text-foreground"
                 : "text-red-600 dark:text-red-400"

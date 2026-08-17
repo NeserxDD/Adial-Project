@@ -45,7 +45,7 @@ export function TransactionPanel({ transactions }: TransactionPanelProps) {
           <p className="text-sm text-red-600 dark:text-red-400">{state.error}</p>
         ) : null}
 
-        <div className="grid grid-cols-[1fr_1fr] gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Field label="Amount">
             <Input name="amount" type="number" step="0.01" min="0" placeholder="0.00" required />
           </Field>
@@ -57,7 +57,7 @@ export function TransactionPanel({ transactions }: TransactionPanelProps) {
           </Field>
         </div>
 
-        <div className="grid grid-cols-[1fr_1fr] gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Field label="Category">
             <Input name="category" list="tx-categories" placeholder="Pick or type" />
             <datalist id="tx-categories">

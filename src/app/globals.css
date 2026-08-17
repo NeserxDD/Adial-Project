@@ -38,6 +38,7 @@ body {
   color: var(--foreground);
   font-family: var(--font-instrument);
   -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
 }
 
 @media (prefers-reduced-motion: reduce) {

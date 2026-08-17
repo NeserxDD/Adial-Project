@@ -42,7 +42,7 @@ function EditTaskForm({
     >
       <input type="hidden" name="id" value={task.id} />
       <Input name="title" defaultValue={task.title} required aria-label="Task title" />
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Field label="Date">
           <Input name="due_date" type="date" defaultValue={task.due_date ?? ""} />
         </Field>

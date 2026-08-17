@@ -51,7 +51,7 @@ function EditBillForm({
     >
       <input type="hidden" name="id" value={bill.id} />
       <Input name="name" defaultValue={bill.name} required aria-label="Bill name" />
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Field label="Amount">
           <Input
             name="amount"
@@ -93,7 +93,7 @@ function BillRow({ bill }: { bill: BillWithNextDue }) {
   }
 
   return (
-    <div className="flex items-start gap-2 rounded-lg border border-border bg-background px-3 py-2">
+    <div className="flex flex-wrap items-start gap-2 rounded-lg border border-border bg-background px-3 py-2">
       <form action={toggleBillPaid}>
         <input type="hidden" name="id" value={bill.id} />
         <input type="hidden" name="paid" value={String(!bill.paid)} />
@@ -106,7 +106,7 @@ function BillRow({ bill }: { bill: BillWithNextDue }) {
         </button>
       </form>
 
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 flex-1 basis-full sm:basis-auto">
         <p
           className={`truncate text-sm ${
             bill.paid ? "text-muted line-through" : "text-foreground"
@@ -124,41 +124,43 @@ function BillRow({ bill }: { bill: BillWithNextDue }) {
         </div>
       </div>
 
-      <span className="font-mono text-sm text-foreground">
-        {formatCurrency(bill.amount)}
-      </span>
+      <div className="ml-auto flex shrink-0 items-center gap-1">
+        <span className="font-mono text-sm text-foreground">
+          {formatCurrency(bill.amount)}
+        </span>
 
-      {!bill.paid ? (
-        <form action={payBill}>
+        {!bill.paid ? (
+          <form action={payBill}>
+            <input type="hidden" name="id" value={bill.id} />
+            <Button
+              type="submit"
+              className="px-2 font-mono text-[10px] uppercase tracking-[0.12em]"
+            >
+              Pay
+            </Button>
+          </form>
+        ) : null}
+
+        <Button
+          type="button"
+          variant="ghost"
+          onClick={() => setEditing(true)}
+          className="px-2 font-mono text-[10px] uppercase tracking-[0.12em]"
+        >
+          Edit
+        </Button>
+
+        <form action={deleteBill}>
           <input type="hidden" name="id" value={bill.id} />
           <Button
             type="submit"
+            variant="danger"
             className="px-2 font-mono text-[10px] uppercase tracking-[0.12em]"
           >
-            Pay
+            Delete
           </Button>
         </form>
-      ) : null}
-
-      <Button
-        type="button"
-        variant="ghost"
-        onClick={() => setEditing(true)}
-        className="px-2 font-mono text-[10px] uppercase tracking-[0.12em]"
-      >
-        Edit
-      </Button>
-
-      <form action={deleteBill}>
-        <input type="hidden" name="id" value={bill.id} />
-        <Button
-          type="submit"
-          variant="danger"
-          className="px-2 font-mono text-[10px] uppercase tracking-[0.12em]"
-        >
-          Delete
-        </Button>
-      </form>
+      </div>
     </div>
   );
 }
@@ -196,7 +198,7 @@ export function BillsPanel({ bills }: { bills: BillWithNextDue[] }) {
 
         <Input name="name" placeholder="Bill name…" required aria-label="Bill name" />
 
-        <div className="grid grid-cols-[1fr_1fr] gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Field label="Amount">
             <Input name="amount" type="number" step="0.01" min="0" placeholder="0.00" required />
           </Field>

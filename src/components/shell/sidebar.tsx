@@ -62,6 +62,7 @@ export function Sidebar({ notifications }: { notifications: NotificationData }) 
   const pathname = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
@@ -69,14 +70,26 @@ export function Sidebar({ notifications }: { notifications: NotificationData }) 
   const overdue = notifications.items.filter((n) => n.overdue);
   const upcoming = notifications.items.filter((n) => !n.overdue);
 
+  const submitSearch = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const q = new FormData(e.currentTarget).get("q");
+    const value = String(q ?? "").trim();
+    if (value) router.push(`/search?q=${encodeURIComponent(value)}`);
+  };
+
   return (
     <header className="sticky top-0 z-20 border-b border-border bg-background/80 backdrop-blur">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4">
-        <Link href="/" className="shrink-0">
-          <span className="font-display text-xl tracking-tight">adial</span>
+        <Link href="/" className="shrink-0 leading-none">
+          <span className="block font-display text-lg leading-none tracking-tight">
+            adial
+          </span>
+          <span className="mt-1 block font-mono text-[9px] uppercase leading-none tracking-[0.2em] text-muted">
+            a day in a life
+          </span>
         </Link>
 
-        <nav className="flex items-center gap-1 overflow-x-auto">
+        <nav className="hidden items-center gap-1 sm:flex">
           {navItems.map((item) => (
             <Link
               key={item.href}
@@ -94,12 +107,7 @@ export function Sidebar({ notifications }: { notifications: NotificationData }) 
 
         <div className="flex shrink-0 items-center gap-1">
           <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              const q = new FormData(e.currentTarget).get("q");
-              const value = String(q ?? "").trim();
-              if (value) router.push(`/search?q=${encodeURIComponent(value)}`);
-            }}
+            onSubmit={submitSearch}
             className="hidden items-center gap-2 rounded-md bg-foreground/5 px-2.5 py-1.5 text-muted transition-colors focus-within:text-foreground sm:flex"
           >
             <SearchIcon />
@@ -136,7 +144,7 @@ export function Sidebar({ notifications }: { notifications: NotificationData }) 
                   onClick={() => setOpen(false)}
                   className="fixed inset-0 z-10 cursor-default"
                 />
-                <div className="absolute right-0 top-full z-20 mt-2 w-80 rounded-2xl border border-border bg-background p-2 shadow-xl">
+                <div className="absolute right-0 top-full z-20 mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-2xl border border-border bg-background p-2 shadow-xl">
                   <p className="px-2 py-1 font-mono text-[10px] uppercase tracking-[0.2em] text-muted">
                     Notifications
                   </p>
@@ -206,6 +214,83 @@ export function Sidebar({ notifications }: { notifications: NotificationData }) 
               Sign out
             </button>
           </form>
+
+          <div className="relative sm:hidden">
+            <button
+              type="button"
+              onClick={() => setMenuOpen((v) => !v)}
+              aria-label="Open menu"
+              aria-expanded={menuOpen}
+              className={`inline-flex h-8 w-8 items-center justify-center rounded-md transition-colors ${
+                menuOpen ? "text-foreground" : "text-muted hover:text-foreground"
+              }`}
+            >
+              {menuOpen ? (
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  className="h-4 w-4"
+                  aria-hidden
+                >
+                  <path d="M6 6l12 12M18 6L6 18" />
+                </svg>
+              ) : (
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  className="h-4 w-4"
+                  aria-hidden
+                >
+                  <path d="M4 7h16M4 12h16M4 17h16" />
+                </svg>
+              )}
+            </button>
+
+            {menuOpen ? (
+              <>
+                <button
+                  type="button"
+                  aria-label="Close menu"
+                  onClick={() => setMenuOpen(false)}
+                  className="fixed inset-0 z-10 cursor-default"
+                />
+                <div className="absolute right-0 top-full z-20 mt-2 w-64 max-w-[calc(100vw-2rem)] rounded-2xl border border-border bg-background p-2 shadow-xl">
+                  <form
+                    onSubmit={submitSearch}
+                    className="flex items-center gap-2 rounded-md bg-foreground/5 px-2.5 py-2 text-muted transition-colors focus-within:text-foreground"
+                  >
+                    <SearchIcon />
+                    <input
+                      name="q"
+                      placeholder="Search…"
+                      aria-label="Search"
+                      className="w-full bg-transparent text-sm outline-none placeholder:text-muted"
+                    />
+                  </form>
+                  <nav className="mt-1 space-y-1">
+                    {navItems.map((item) => (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        onClick={() => setMenuOpen(false)}
+                        className={`block rounded-lg px-3 py-2 text-sm transition-colors ${
+                          isActive(item.href)
+                            ? "bg-accent-soft text-foreground"
+                            : "text-muted hover:text-foreground"
+                        }`}
+                      >
+                        {item.label}
+                      </Link>
+                    ))}
+                  </nav>
+                </div>
+              </>
+            ) : null}
+          </div>
         </div>
       </div>
     </header>

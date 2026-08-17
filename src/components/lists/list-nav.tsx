@@ -2,14 +2,14 @@
 
 import { useRouter } from "next/navigation";
 import { useActionState } from "react";
-import { createList, useTemplate, type ActionResult } from "@/lib/grocery/actions";
-import type { GroceryList } from "@/lib/grocery/types";
+import { createList, deleteTemplate, useTemplate, type ActionResult } from "@/lib/lists/actions";
+import type { List } from "@/lib/lists/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 interface ListNavProps {
-  lists: GroceryList[];
-  templates: GroceryList[];
+  lists: List[];
+  templates: List[];
   selectedListId: string | null;
 }
 
@@ -20,7 +20,7 @@ export function ListNav({ lists, templates, selectedListId }: ListNavProps) {
     {}
   );
 
-  const select = (id: string) => router.push(`/grocery?list=${id}`);
+  const select = (id: string) => router.push(`/lists?list=${id}`);
 
   return (
     <div className="space-y-4">
@@ -68,15 +68,28 @@ export function ListNav({ lists, templates, selectedListId }: ListNavProps) {
           </h2>
           <div className="space-y-1">
             {templates.map((template) => (
-              <form key={template.id} action={useTemplate}>
-                <input type="hidden" name="template_id" value={template.id} />
-                <button
-                  type="submit"
-                  className="block w-full truncate rounded-lg border border-dashed border-border px-3 py-2 text-left text-sm text-muted transition-colors hover:border-accent hover:text-foreground"
-                >
-                  + {template.name}
-                </button>
-              </form>
+              <div key={template.id} className="flex items-center gap-1">
+                <form action={useTemplate} className="min-w-0 flex-1">
+                  <input type="hidden" name="template_id" value={template.id} />
+                  <button
+                    type="submit"
+                    className="block w-full truncate rounded-lg border border-dashed border-border px-3 py-2 text-left text-sm text-muted transition-colors hover:border-accent hover:text-foreground"
+                  >
+                    + {template.name}
+                  </button>
+                </form>
+                <form action={deleteTemplate}>
+                  <input type="hidden" name="id" value={template.id} />
+                  <button
+                    type="submit"
+                    aria-label={`Delete template ${template.name}`}
+                    title="Delete template"
+                    className="rounded-md p-2 font-mono text-xs text-muted transition-colors hover:text-red-600 dark:hover:text-red-400"
+                  >
+                    ×
+                  </button>
+                </form>
+              </div>
             ))}
           </div>
         </div>

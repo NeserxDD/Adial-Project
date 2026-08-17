@@ -45,6 +45,15 @@ export function monthKey(year: number, month: number): string {
   return `${year}-${String(month + 1).padStart(2, "0")}`;
 }
 
+export function monthKeyOffset(
+  year: number,
+  month: number,
+  delta: number
+): string {
+  const shifted = new Date(year, month + delta, 1);
+  return monthKey(shifted.getFullYear(), shifted.getMonth());
+}
+
 export function toLocalInputValue(iso: string): string {
   const d = new Date(iso);
   const pad = (n: number) => String(n).padStart(2, "0");

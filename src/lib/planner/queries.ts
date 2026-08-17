@@ -89,6 +89,24 @@ export async function getTaskOccurrencesForDate(date: Date): Promise<Occurrence[
   );
 }
 
+export async function getEventsForDate(date: Date): Promise<PlannerEvent[]> {
+  const { supabase } = await requireUser();
+
+  const start = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  const end = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1);
+
+  const { data, error } = await supabase
+    .from("events")
+    .select("*")
+    .gte("start_time", start.toISOString())
+    .lt("start_time", end.toISOString())
+    .order("start_time");
+
+  if (error) throw error;
+
+  return (data ?? []) as PlannerEvent[];
+}
+
 export interface PlannerData {
   occurrences: Occurrence[];
   events: PlannerEvent[];

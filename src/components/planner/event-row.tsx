@@ -12,7 +12,9 @@ import { Input } from "@/components/ui/input";
 
 function formatTime(iso: string | null): string {
   if (!iso) return "";
-  return new Date(iso).toLocaleTimeString("en-US", {
+  const d = new Date(iso);
+  if (d.getHours() === 0 && d.getMinutes() === 0) return "";
+  return d.toLocaleTimeString("en-US", {
     hour: "numeric",
     minute: "2-digit",
   });
@@ -25,6 +27,12 @@ function EditEventForm({
   event: PlannerEvent;
   onDone: () => void;
 }) {
+  const startLocal = toLocalInputValue(event.start_time);
+  const startDate = startLocal.slice(0, 10);
+  const startTimeRaw = startLocal.slice(11);
+  const isDateOnly =
+    !event.end_time && startTimeRaw === "00:00";
+
   return (
     <form
       action={updateEvent}
@@ -40,17 +48,37 @@ function EditEventForm({
       <div className="grid grid-cols-2 gap-3">
         <Field label="Starts">
           <Input
-            name="start"
-            type="datetime-local"
-            defaultValue={toLocalInputValue(event.start_time)}
+            name="start_date"
+            type="date"
+            defaultValue={startDate}
             required
+            aria-label="Start date"
+          />
+          <Input
+            name="start_time"
+            type="time"
+            defaultValue={isDateOnly ? "" : startTimeRaw}
+            className="mt-2"
+            aria-label="Start time (optional)"
           />
         </Field>
         <Field label="Ends">
           <Input
-            name="end"
-            type="datetime-local"
-            defaultValue={event.end_time ? toLocalInputValue(event.end_time) : ""}
+            name="end_date"
+            type="date"
+            defaultValue={event.end_time ? toLocalInputValue(event.end_time).slice(0, 10) : ""}
+            aria-label="End date (optional)"
+          />
+          <Input
+            name="end_time"
+            type="time"
+            defaultValue={
+              event.end_time && toLocalInputValue(event.end_time).slice(11) !== "00:00"
+                ? toLocalInputValue(event.end_time).slice(11)
+                : ""
+            }
+            className="mt-2"
+            aria-label="End time (optional)"
           />
         </Field>
       </div>

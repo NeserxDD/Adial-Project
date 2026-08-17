@@ -22,7 +22,7 @@ export async function createList(
     .single();
 
   if (error) return { error: error.message };
-  revalidatePath("/grocery");
+  revalidatePath("/lists");
   revalidatePath("/");
   return {};
 }
@@ -35,7 +35,7 @@ export async function renameList(formData: FormData): Promise<void> {
   if (!id || !name) return;
 
   await supabase.from("grocery_lists").update({ name }).eq("id", id);
-  revalidatePath("/grocery");
+  revalidatePath("/lists");
   revalidatePath("/");
 }
 
@@ -46,7 +46,7 @@ export async function deleteList(formData: FormData): Promise<void> {
   if (!id) return;
 
   await supabase.from("grocery_lists").delete().eq("id", id);
-  revalidatePath("/grocery");
+  revalidatePath("/lists");
   revalidatePath("/");
 }
 
@@ -58,7 +58,8 @@ export async function createItem(
 
   const listId = String(formData.get("list_id") ?? "");
   const name = String(formData.get("name") ?? "").trim();
-  if (!listId || !name) return { error: "An item needs a name." };
+  if (!listId) return { error: "This item is missing its list. Refresh and try again." };
+  if (!name) return { error: "An item needs a name." };
 
   const quantity = String(formData.get("quantity") ?? "").trim() || null;
   const category = String(formData.get("category") ?? "").trim() || null;
@@ -71,7 +72,7 @@ export async function createItem(
   });
 
   if (error) return { error: error.message };
-  revalidatePath("/grocery");
+  revalidatePath("/lists");
   revalidatePath("/");
   return {};
 }
@@ -83,7 +84,7 @@ export async function toggleItem(formData: FormData): Promise<void> {
   const checked = formData.get("checked") === "true";
 
   await supabase.from("grocery_items").update({ checked }).eq("id", id);
-  revalidatePath("/grocery");
+  revalidatePath("/lists");
   revalidatePath("/");
 }
 
@@ -94,7 +95,7 @@ export async function deleteItem(formData: FormData): Promise<void> {
   if (!id) return;
 
   await supabase.from("grocery_items").delete().eq("id", id);
-  revalidatePath("/grocery");
+  revalidatePath("/lists");
   revalidatePath("/");
 }
 
@@ -144,7 +145,7 @@ export async function saveAsTemplate(formData: FormData): Promise<void> {
   if (template) {
     await copyItems(listId, template.id);
   }
-  revalidatePath("/grocery");
+  revalidatePath("/lists");
   revalidatePath("/");
 }
 
@@ -171,9 +172,9 @@ export async function useTemplate(formData: FormData): Promise<void> {
 
   if (list) {
     await copyItems(templateId, list.id);
-    revalidatePath("/grocery");
-  revalidatePath("/");
-    redirect(`/grocery?list=${list.id}`);
+    revalidatePath("/lists");
+    revalidatePath("/");
+    redirect(`/lists?list=${list.id}`);
   }
 }
 
@@ -206,7 +207,23 @@ export async function createListFromTemplate(
   if (error) return { error: error.message };
 
   await copyItems(templateId, list.id);
-  revalidatePath("/grocery");
+  revalidatePath("/lists");
   revalidatePath("/");
   return {};
+}
+
+export async function deleteTemplate(formData: FormData): Promise<void> {
+  const { supabase } = await requireUser();
+
+  const id = String(formData.get("id") ?? "");
+  if (!id) return;
+
+  await supabase
+    .from("grocery_lists")
+    .delete()
+    .eq("id", id)
+    .eq("is_template", true);
+
+  revalidatePath("/lists");
+  revalidatePath("/");
 }

@@ -94,12 +94,18 @@ export async function createEvent(
   const title = String(formData.get("title") ?? "").trim();
   if (!title) return { error: "An event needs a title." };
 
-  const start = String(formData.get("start") ?? "").trim();
-  if (!start) return { error: "An event needs a start time." };
+  const startDate = String(formData.get("start_date") ?? "").trim();
+  if (!startDate) return { error: "An event needs a start date." };
+  const startTime = String(formData.get("start_time") ?? "").trim();
 
-  const startIso = new Date(start).toISOString();
-  const end = String(formData.get("end") ?? "").trim();
-  const endIso = end ? new Date(end).toISOString() : null;
+  const startIso = new Date(
+    `${startDate}T${startTime || "00:00:00"}`
+  ).toISOString();
+  const endDate = String(formData.get("end_date") ?? "").trim();
+  const endTime = String(formData.get("end_time") ?? "").trim();
+  const endIso = endDate
+    ? new Date(`${endDate}T${endTime || "00:00:00"}`).toISOString()
+    : null;
   const location = String(formData.get("location") ?? "").trim() || null;
 
   const { error } = await supabase.from("events").insert({
@@ -122,16 +128,22 @@ export async function updateEvent(formData: FormData): Promise<void> {
   const id = String(formData.get("id") ?? "");
   if (!id) return;
 
-  const start = String(formData.get("start") ?? "").trim();
-  const end = String(formData.get("end") ?? "").trim();
+  const startDate = String(formData.get("start_date") ?? "").trim();
+  const startTime = String(formData.get("start_time") ?? "").trim();
+  const endDate = String(formData.get("end_date") ?? "").trim();
+  const endTime = String(formData.get("end_time") ?? "").trim();
   const location = String(formData.get("location") ?? "").trim() || null;
 
   await supabase
     .from("events")
     .update({
       title: String(formData.get("title") ?? "").trim(),
-      start_time: start ? new Date(start).toISOString() : undefined,
-      end_time: end ? new Date(end).toISOString() : null,
+      start_time: startDate
+        ? new Date(`${startDate}T${startTime || "00:00:00"}`).toISOString()
+        : undefined,
+      end_time: endDate
+        ? new Date(`${endDate}T${endTime || "00:00:00"}`).toISOString()
+        : null,
       location,
     })
     .eq("id", id);

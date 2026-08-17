@@ -1,12 +1,12 @@
 import Link from "next/link";
-import { getTaskOccurrencesForDate } from "@/lib/planner/queries";
+import { getTaskOccurrencesForDate, getEventsForDate } from "@/lib/planner/queries";
 import { getBillsWithNextDue, type BillWithNextDue } from "@/lib/finance/queries";
 import { formatCurrency } from "@/lib/finance/types";
-import { getActiveList } from "@/lib/grocery/queries";
+import { getListsWithItems } from "@/lib/lists/queries";
 import { getJournalEntry } from "@/lib/notes/queries";
 import { promptForDate } from "@/lib/notes/types";
 import { toggleTask } from "@/lib/planner/actions";
-import { toggleItem } from "@/lib/grocery/actions";
+import { toggleItem } from "@/lib/lists/actions";
 import { dateKey } from "@/lib/dates";
 
 function dueLabel(dueKey: string): string {
@@ -72,10 +72,11 @@ export default async function TodayPage() {
     new Date(now.getFullYear(), now.getMonth(), now.getDate() + 7)
   );
 
-  const [occurrences, bills, activeList, journal] = await Promise.all([
+  const [occurrences, events, bills, listsData, journal] = await Promise.all([
     getTaskOccurrencesForDate(now),
+    getEventsForDate(now),
     getBillsWithNextDue(),
-    getActiveList(),
+    getListsWithItems(),
     getJournalEntry(todayKey),
   ]);
 
@@ -105,7 +106,9 @@ export default async function TodayPage() {
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
           <Card
-            title={`Tasks · ${tasks.length}`}
+            title={`Today · ${tasks.length} task${tasks.length === 1 ? "" : "s"}${
+              events.length ? `, ${events.length} event${events.length === 1 ? "" : "s"}` : ""
+            }`}
             action={
               <Link
                 href="/planner"
@@ -144,57 +147,98 @@ export default async function TodayPage() {
                   </li>
                 ))}
               </ul>
-            ) : (
+            ) : null}
+
+            {events.length > 0 ? (
+              <ul className={`${tasks.length > 0 ? "mt-3 space-y-1 border-t border-border pt-3" : "space-y-1"}`}>
+                {events.map((event) => {
+                  const start = new Date(event.start_time);
+                  const hasTime = start.getHours() !== 0 || start.getMinutes() !== 0;
+                  return (
+                    <li key={event.id} className="flex items-center gap-3">
+                      <span
+                        aria-hidden
+                        className="h-2 w-2 shrink-0 rounded-full bg-accent"
+                      />
+                      <span className="flex-1 truncate text-sm text-foreground">
+                        {event.title}
+                      </span>
+                      <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted">
+                        {hasTime
+                          ? start.toLocaleTimeString("en-US", {
+                              hour: "numeric",
+                              minute: "2-digit",
+                            })
+                          : ""}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : null}
+
+            {tasks.length === 0 && events.length === 0 ? (
               <p className="py-4 text-center text-sm text-muted">
                 Nothing due today. Enjoy it.
               </p>
-            )}
+            ) : null}
           </Card>
 
           <Card
-            title="Shopping list"
+            title={`Lists${listsData.length > 1 ? ` · ${listsData.length} lists` : ""}`}
             action={
-              activeList ? (
+              listsData.length > 0 ? (
                 <Link
-                  href="/grocery"
+                  href="/lists"
                   className="font-mono text-[10px] uppercase tracking-[0.15em] text-accent hover:underline"
                 >
-                  {activeList.list.name} →
+                  Lists →
                 </Link>
               ) : undefined
             }
           >
-            {activeList && activeList.unchecked.length > 0 ? (
-              <ul className="space-y-1">
-                {activeList.unchecked.slice(0, 8).map((item) => (
-                  <li key={item.id} className="flex items-center gap-3">
-                    <form action={toggleItem}>
-                      <input type="hidden" name="id" value={item.id} />
-                      <input type="hidden" name="checked" value="true" />
-                      <button
-                        type="submit"
-                        aria-label={`Check off ${item.name}`}
-                        className="rounded p-0.5 transition-colors hover:text-accent"
-                      >
-                        <Checkbox checked={false} label={`Check off ${item.name}`} />
-                      </button>
-                    </form>
-                    <span className="flex-1 truncate text-sm text-foreground">
-                      {item.name}
-                    </span>
-                    {item.quantity ? (
-                      <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted">
-                        {item.quantity}
-                      </span>
-                    ) : null}
-                  </li>
+            {listsData.length > 0 ? (
+              <div className="space-y-4">
+                {listsData.map(({ list, unchecked }) => (
+                  <div key={list.id}>
+                    <p className="mb-1.5 font-mono text-[10px] uppercase tracking-[0.15em] text-accent">
+                      {list.name}
+                    </p>
+                    {unchecked.length > 0 ? (
+                      <ul className="space-y-1">
+                        {unchecked.slice(0, 8).map((item) => (
+                          <li key={item.id} className="flex items-center gap-3">
+                            <form action={toggleItem}>
+                              <input type="hidden" name="id" value={item.id} />
+                              <input type="hidden" name="checked" value="true" />
+                              <button
+                                type="submit"
+                                aria-label={`Check off ${item.name}`}
+                                className="rounded p-0.5 transition-colors hover:text-accent"
+                              >
+                                <Checkbox checked={false} label={`Check off ${item.name}`} />
+                              </button>
+                            </form>
+                            <span className="flex-1 truncate text-sm text-foreground">
+                              {item.name}
+                            </span>
+                            {item.quantity ? (
+                              <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted">
+                                {item.quantity}
+                              </span>
+                            ) : null}
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="text-sm text-muted">Complete — nothing to grab.</p>
+                    )}
+                  </div>
                 ))}
-              </ul>
+              </div>
             ) : (
               <p className="py-4 text-center text-sm text-muted">
-                {activeList
-                  ? "List complete — nothing to grab."
-                  : "No lists yet. Head to the grocery module to start one."}
+                No lists yet. Head to the lists module to start one.
               </p>
             )}
           </Card>

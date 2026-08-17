@@ -1,11 +1,11 @@
-export interface GroceryList {
+export interface List {
   id: string;
   name: string;
   is_template: boolean;
   created_at: string;
 }
 
-export interface GroceryItem {
+export interface ListItem {
   id: string;
   list_id: string;
   name: string;
@@ -15,12 +15,12 @@ export interface GroceryItem {
 }
 
 export const CATEGORY_SUGGESTIONS = [
-  "Produce",
-  "Dairy",
-  "Meat",
-  "Bakery",
-  "Frozen",
-  "Pantry",
-  "Household",
+  "Food",
+  "To-pack",
+  "Errands",
+  "Books",
+  "Gifts",
+  "Ideas",
+  "To-do",
   "Other",
 ] as const;

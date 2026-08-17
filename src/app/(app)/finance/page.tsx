@@ -6,6 +6,7 @@ import {
   getBillsWithNextDue,
   getTransactionsForMonth,
 } from "@/lib/finance/queries";
+import { parseMonthKey } from "@/lib/dates";
 
 export const metadata = { title: "Finance" };
 
@@ -17,17 +18,9 @@ export default async function FinancePage({
   const params = await searchParams;
   const now = new Date();
 
-  const [year, month] = params.m
-    ? params.m.split("-").map(Number)
-    : [now.getFullYear(), now.getMonth()];
-
-  const validMonth =
-    Number.isInteger(year) &&
-    Number.isInteger(month) &&
-    month >= 0 &&
-    month <= 11;
-  const viewYear = validMonth ? year : now.getFullYear();
-  const viewMonth = validMonth ? month : now.getMonth();
+  const parsed = params.m ? parseMonthKey(params.m) : null;
+  const viewYear = parsed?.year ?? now.getFullYear();
+  const viewMonth = parsed?.month ?? now.getMonth();
 
   const [transactions, bills] = await Promise.all([
     getTransactionsForMonth(new Date(viewYear, viewMonth, 1)),

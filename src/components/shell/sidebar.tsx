@@ -10,7 +10,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 const navItems = [
   { href: "/", label: "Today" },
   { href: "/planner", label: "Planner" },
-  { href: "/grocery", label: "Grocery" },
+  { href: "/lists", label: "Lists" },
   { href: "/finance", label: "Finance" },
   { href: "/notes", label: "Notes" },
 ];

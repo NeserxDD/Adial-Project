@@ -37,14 +37,27 @@ export function EventForm({ dateKey }: { dateKey: string }) {
       <div className="grid grid-cols-2 gap-3">
         <Field label="Starts">
           <Input
-            name="start"
-            type="datetime-local"
-            defaultValue={`${dateKey}T09:00`}
+            name="start_date"
+            type="date"
+            defaultValue={dateKey}
             required
+            aria-label="Start date"
+          />
+          <Input
+            name="start_time"
+            type="time"
+            className="mt-2"
+            aria-label="Start time (optional)"
           />
         </Field>
         <Field label="Ends">
-          <Input name="end" type="datetime-local" />
+          <Input name="end_date" type="date" aria-label="End date (optional)" />
+          <Input
+            name="end_time"
+            type="time"
+            className="mt-2"
+            aria-label="End time (optional)"
+          />
         </Field>
       </div>
 

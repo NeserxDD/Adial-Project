@@ -1,6 +1,7 @@
 import { MonthCalendar } from "@/components/planner/month-calendar";
 import { DayPanel } from "@/components/planner/day-panel";
 import { getPlannerData } from "@/lib/planner/queries";
+import { parseMonthKey } from "@/lib/dates";
 import {
   dateKey,
   type PlannerEvent,
@@ -17,13 +18,9 @@ export default async function PlannerPage({
   const params = await searchParams;
   const now = new Date();
 
-  const [year, month] = params.m
-    ? params.m.split("-").map(Number)
-    : [now.getFullYear(), now.getMonth()];
-
-  const validMonth = Number.isInteger(year) && Number.isInteger(month) && month >= 0 && month <= 11;
-  const viewYear = validMonth ? year : now.getFullYear();
-  const viewMonth = validMonth ? month : now.getMonth();
+  const parsed = params.m ? parseMonthKey(params.m) : null;
+  const viewYear = parsed?.year ?? now.getFullYear();
+  const viewMonth = parsed?.month ?? now.getMonth();
 
   const dayKey = params.d ?? dateKey(now);
 

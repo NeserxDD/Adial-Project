@@ -1,7 +1,7 @@
 import { requireUser } from "@/lib/supabase/user";
-import type { GroceryItem, GroceryList } from "./types";
+import type { List, ListItem } from "./types";
 
-export async function getLists(): Promise<GroceryList[]> {
+export async function getLists(): Promise<List[]> {
   const { supabase } = await requireUser();
   const { data, error } = await supabase
     .from("grocery_lists")
@@ -10,10 +10,10 @@ export async function getLists(): Promise<GroceryList[]> {
     .order("created_at");
 
   if (error) throw error;
-  return (data ?? []) as GroceryList[];
+  return (data ?? []) as List[];
 }
 
-export async function getTemplates(): Promise<GroceryList[]> {
+export async function getTemplates(): Promise<List[]> {
   const { supabase } = await requireUser();
   const { data, error } = await supabase
     .from("grocery_lists")
@@ -22,10 +22,10 @@ export async function getTemplates(): Promise<GroceryList[]> {
     .order("created_at");
 
   if (error) throw error;
-  return (data ?? []) as GroceryList[];
+  return (data ?? []) as List[];
 }
 
-export async function getItemsForList(listId: string): Promise<GroceryItem[]> {
+export async function getItemsForList(listId: string): Promise<ListItem[]> {
   const { supabase } = await requireUser();
   const { data, error } = await supabase
     .from("grocery_items")
@@ -36,35 +36,40 @@ export async function getItemsForList(listId: string): Promise<GroceryItem[]> {
     .order("created_at");
 
   if (error) throw error;
-  return (data ?? []) as GroceryItem[];
+  return (data ?? []) as ListItem[];
 }
 
-export interface GroceryData {
-  lists: GroceryList[];
-  templates: GroceryList[];
-  selectedList: GroceryList | null;
-  items: GroceryItem[];
+export interface ListsData {
+  lists: List[];
+  templates: List[];
+  selectedList: List | null;
+  items: ListItem[];
 }
 
-export interface ActiveList {
-  list: GroceryList;
-  unchecked: GroceryItem[];
+export interface ListWithItems {
+  list: List;
+  unchecked: ListItem[];
   checkedCount: number;
 }
 
-export async function getActiveList(): Promise<ActiveList | null> {
+export async function getListsWithItems(): Promise<ListWithItems[]> {
   const lists = await getLists();
-  if (lists.length === 0) return null;
-  const list = lists[0];
-  const items = await getItemsForList(list.id);
-  return {
-    list,
-    unchecked: items.filter((i) => !i.checked),
-    checkedCount: items.length - items.filter((i) => !i.checked).length,
-  };
+  if (lists.length === 0) return [];
+
+  return Promise.all(
+    lists.map(async (list) => {
+      const items = await getItemsForList(list.id);
+      const unchecked = items.filter((i) => !i.checked);
+      return {
+        list,
+        unchecked,
+        checkedCount: items.length - unchecked.length,
+      };
+    })
+  );
 }
 
-export async function getGroceryData(listId: string | null): Promise<GroceryData> {
+export async function getListsData(listId: string | null): Promise<ListsData> {
   const [lists, templates] = await Promise.all([getLists(), getTemplates()]);
 
   const selectedList =

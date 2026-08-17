@@ -10,12 +10,12 @@ import {
   saveAsTemplate,
   toggleItem,
   type ActionResult,
-} from "@/lib/grocery/actions";
+} from "@/lib/lists/actions";
 import {
   CATEGORY_SUGGESTIONS,
-  type GroceryItem,
-  type GroceryList,
-} from "@/lib/grocery/types";
+  type List,
+  type ListItem,
+} from "@/lib/lists/types";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -36,7 +36,7 @@ function CheckCircle({ checked }: { checked: boolean }) {
   );
 }
 
-function ItemRow({ item }: { item: GroceryItem }) {
+function ItemRow({ item }: { item: ListItem }) {
   return (
     <div className="flex items-start gap-2 rounded-lg border border-border bg-background px-3 py-2">
       <form action={toggleItem}>
@@ -84,8 +84,8 @@ function ItemRow({ item }: { item: GroceryItem }) {
 }
 
 interface ListPanelProps {
-  list: GroceryList;
-  items: GroceryItem[];
+  list: List;
+  items: ListItem[];
 }
 
 export function ListPanel({ list, items }: ListPanelProps) {
@@ -157,6 +157,7 @@ export function ListPanel({ list, items }: ListPanelProps) {
       </div>
 
       <form action={itemAction} className="space-y-3 rounded-2xl border border-border bg-background p-4">
+        <input type="hidden" name="list_id" value={list.id} />
         {itemState.error ? (
           <p className="text-sm text-red-600 dark:text-red-400">
             {itemState.error}
@@ -164,16 +165,16 @@ export function ListPanel({ list, items }: ListPanelProps) {
         ) : null}
         <Input name="name" placeholder="Add an item…" required aria-label="Item name" />
         <div className="grid grid-cols-2 gap-3">
-          <Field label="Quantity">
-            <Input name="quantity" placeholder="e.g. 2, 1 kg" />
+          <Field label="Qty">
+            <Input name="quantity" placeholder="e.g. 2" />
           </Field>
           <Field label="Category">
             <Input
               name="category"
-              list="grocery-categories"
+              list="list-categories"
               placeholder="Pick or type"
             />
-            <datalist id="grocery-categories">
+            <datalist id="list-categories">
               {CATEGORY_SUGGESTIONS.map((c) => (
                 <option key={c} value={c} />
               ))}

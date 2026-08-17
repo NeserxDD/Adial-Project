@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { monthKey } from "@/lib/dates";
+import { monthKey, monthKeyOffset } from "@/lib/dates";
 import { formatCurrency } from "@/lib/finance/types";
 import type { MonthlySummary } from "@/lib/finance/queries";
 
@@ -18,8 +18,7 @@ export function Summary({ year, month, summary }: SummaryProps) {
     year: "numeric",
   });
 
-  const nav = (y: number, m: number) =>
-    `/finance?m=${monthKey(y, m)}`;
+  const nav = (delta: number) => `/finance?m=${monthKeyOffset(year, month, delta)}`;
 
   const cards = [
     { label: "Income", value: summary.income, className: "text-foreground" },
@@ -39,7 +38,7 @@ export function Summary({ year, month, summary }: SummaryProps) {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-1">
           <Link
-            href={nav(year, month - 1)}
+            href={nav(-1)}
             aria-label="Previous month"
             className="inline-flex h-7 w-7 items-center justify-center rounded-md text-muted transition-colors hover:bg-foreground/5 hover:text-foreground"
           >
@@ -49,7 +48,7 @@ export function Summary({ year, month, summary }: SummaryProps) {
             {monthTitle}
           </span>
           <Link
-            href={nav(year, month + 1)}
+            href={nav(1)}
             aria-label="Next month"
             className="inline-flex h-7 w-7 items-center justify-center rounded-md text-muted transition-colors hover:bg-foreground/5 hover:text-foreground"
           >

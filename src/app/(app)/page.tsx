@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CheckIcon } from "@/components/ui/check-icon";
 import { getTaskOccurrencesForDate, getEventsForDate } from "@/lib/planner/queries";
 import { getAllTransactions, getBillsWithNextDue, type BillWithNextDue } from "@/lib/finance/queries";
 import { computeTotals } from "@/lib/finance/summary";
@@ -19,29 +20,6 @@ function dueLabel(dueKey: string): string {
   if (diff === 1) return "Due tomorrow";
   if (diff < 0) return `${Math.abs(diff)}d overdue`;
   return `Due in ${diff}d`;
-}
-
-function Checkbox({
-  checked,
-  label,
-}: {
-  checked: boolean;
-  label: string;
-}) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      className={`h-4 w-4 shrink-0 ${checked ? "text-accent" : "text-muted"}`}
-      role="img"
-      aria-label={label}
-    >
-      <circle cx="12" cy="12" r="9" />
-      {checked ? <path d="m8.5 12 2.5 2.5 4.5-5" /> : null}
-    </svg>
-  );
 }
 
 function Card({
@@ -139,7 +117,7 @@ export default async function TodayPage() {
                         aria-label={`Complete ${task.title}`}
                         className="rounded p-0.5 transition-colors hover:text-accent"
                       >
-                        <Checkbox checked={false} label={`Complete ${task.title}`} />
+                        <CheckIcon checked={false} />
                       </button>
                     </form>
                     <span className="flex-1 truncate text-sm text-foreground">
@@ -225,7 +203,7 @@ export default async function TodayPage() {
                                 aria-label={`Check off ${item.name}`}
                                 className="rounded p-0.5 transition-colors hover:text-accent"
                               >
-                                <Checkbox checked={false} label={`Check off ${item.name}`} />
+                                <CheckIcon checked={false} />
                               </button>
                             </form>
                             <span className="flex-1 truncate text-sm text-foreground">

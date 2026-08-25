@@ -8,25 +8,10 @@ import {
 } from "@/lib/planner/actions";
 import { RECURRENCE_LABELS, type Task } from "@/lib/planner/types";
 import { Button } from "@/components/ui/button";
+import { CheckIcon } from "@/components/ui/check-icon";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
-
-function CheckCircle({ checked }: { checked: boolean }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      className={`h-4 w-4 ${checked ? "text-accent" : "text-muted"}`}
-      aria-hidden
-    >
-      <circle cx="12" cy="12" r="9" />
-      {checked ? <path d="m8.5 12 2.5 2.5 4.5-5" /> : null}
-    </svg>
-  );
-}
 
 function EditTaskForm({
   task,
@@ -86,7 +71,7 @@ export function TaskRow({ task }: { task: Task }) {
           aria-label={task.completed ? "Mark as not done" : "Mark as done"}
           className="mt-0.5 rounded p-0.5 transition-colors hover:text-accent"
         >
-          <CheckCircle checked={task.completed} />
+          <CheckIcon checked={task.completed} />
         </button>
       </form>
 

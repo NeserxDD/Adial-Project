@@ -17,24 +17,9 @@ import {
   type ListItem,
 } from "@/lib/lists/types";
 import { Button } from "@/components/ui/button";
+import { CheckIcon } from "@/components/ui/check-icon";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-
-function CheckCircle({ checked }: { checked: boolean }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      className={`h-4 w-4 ${checked ? "text-accent" : "text-muted"}`}
-      aria-hidden
-    >
-      <circle cx="12" cy="12" r="9" />
-      {checked ? <path d="m8.5 12 2.5 2.5 4.5-5" /> : null}
-    </svg>
-  );
-}
 
 function ItemRow({ item }: { item: ListItem }) {
   return (
@@ -47,7 +32,7 @@ function ItemRow({ item }: { item: ListItem }) {
           aria-label={item.checked ? "Uncheck item" : "Check item"}
           className="mt-0.5 rounded p-0.5 transition-colors hover:text-accent"
         >
-          <CheckCircle checked={item.checked} />
+          <CheckIcon checked={item.checked} />
         </button>
       </form>
 

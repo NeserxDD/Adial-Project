@@ -22,6 +22,14 @@ import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 
+async function updateBillAction(
+  _prev: ActionResult,
+  formData: FormData
+): Promise<ActionResult> {
+  await updateBill(formData);
+  return {};
+}
+
 function EditBillForm({
   bill,
   onDone,
@@ -29,12 +37,25 @@ function EditBillForm({
   bill: BillWithNextDue;
   onDone: () => void;
 }) {
+  const [state, formAction, pending] = useActionState(updateBillAction, {});
+  const prevPending = useRef(false);
+
+  useEffect(() => {
+    if (prevPending.current && !pending && !state?.error) {
+      onDone();
+    }
+    prevPending.current = pending;
+  }, [pending, state, onDone]);
+
   return (
     <form
-      action={updateBill}
+      action={formAction}
       className="space-y-3 rounded-lg border border-border bg-background p-3"
     >
       <input type="hidden" name="id" value={bill.id} />
+      {state?.error ? (
+        <p className="text-sm text-red-600 dark:text-red-400">{state.error}</p>
+      ) : null}
       <Input name="name" defaultValue={bill.name} required aria-label="Bill name" />
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Field label="Amount">
@@ -61,7 +82,9 @@ function EditBillForm({
         </Select>
       </Field>
       <div className="flex gap-2">
-        <Button type="submit">Save</Button>
+        <Button type="submit" disabled={pending}>
+          {pending ? "Saving…" : "Save"}
+        </Button>
         <Button type="button" variant="ghost" onClick={onDone}>
           Cancel
         </Button>

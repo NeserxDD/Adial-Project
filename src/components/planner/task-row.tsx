@@ -1,10 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useActionState } from "react";
 import {
   deleteTask,
   toggleTask,
   updateTask,
+  type ActionResult,
 } from "@/lib/planner/actions";
 import { RECURRENCE_LABELS, type Task } from "@/lib/planner/types";
 import { Button } from "@/components/ui/button";
@@ -13,6 +15,14 @@ import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 
+async function updateTaskAction(
+  _prev: ActionResult,
+  formData: FormData
+): Promise<ActionResult> {
+  await updateTask(formData);
+  return {};
+}
+
 function EditTaskForm({
   task,
   onDone,
@@ -20,12 +30,25 @@ function EditTaskForm({
   task: Task;
   onDone: () => void;
 }) {
+  const [state, formAction, pending] = useActionState(updateTaskAction, {});
+  const prevPending = useRef(false);
+
+  useEffect(() => {
+    if (prevPending.current && !pending && !state?.error) {
+      onDone();
+    }
+    prevPending.current = pending;
+  }, [pending, state, onDone]);
+
   return (
     <form
-      action={updateTask}
+      action={formAction}
       className="space-y-3 rounded-lg border border-border bg-background p-3"
     >
       <input type="hidden" name="id" value={task.id} />
+      {state?.error ? (
+        <p className="text-sm text-red-600 dark:text-red-400">{state.error}</p>
+      ) : null}
       <Input name="title" defaultValue={task.title} required aria-label="Task title" />
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Field label="Date">
@@ -45,7 +68,9 @@ function EditTaskForm({
         </Select>
       </Field>
       <div className="flex gap-2">
-        <Button type="submit">Save</Button>
+        <Button type="submit" disabled={pending}>
+          {pending ? "Saving…" : "Save"}
+        </Button>
         <Button type="button" variant="ghost" onClick={onDone}>
           Cancel
         </Button>

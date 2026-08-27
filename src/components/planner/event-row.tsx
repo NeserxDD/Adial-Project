@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
-import { deleteEvent, updateEvent } from "@/lib/planner/actions";
+import { useEffect, useRef, useState } from "react";
+import { useActionState } from "react";
+import { deleteEvent, updateEvent, type ActionResult } from "@/lib/planner/actions";
 import {
   toLocalInputValue,
   type PlannerEvent,
@@ -20,6 +21,14 @@ function formatTime(iso: string | null): string {
   });
 }
 
+async function updateEventAction(
+  _prev: ActionResult,
+  formData: FormData
+): Promise<ActionResult> {
+  await updateEvent(formData);
+  return {};
+}
+
 function EditEventForm({
   event,
   onDone,
@@ -27,6 +36,16 @@ function EditEventForm({
   event: PlannerEvent;
   onDone: () => void;
 }) {
+  const [state, formAction, pending] = useActionState(updateEventAction, {});
+  const prevPending = useRef(false);
+
+  useEffect(() => {
+    if (prevPending.current && !pending && !state?.error) {
+      onDone();
+    }
+    prevPending.current = pending;
+  }, [pending, state, onDone]);
+
   const startLocal = toLocalInputValue(event.start_time);
   const startDate = startLocal.slice(0, 10);
   const startTimeRaw = startLocal.slice(11);
@@ -35,10 +54,13 @@ function EditEventForm({
 
   return (
     <form
-      action={updateEvent}
+      action={formAction}
       className="space-y-3 rounded-lg border border-border bg-background p-3"
     >
       <input type="hidden" name="id" value={event.id} />
+      {state?.error ? (
+        <p className="text-sm text-red-600 dark:text-red-400">{state.error}</p>
+      ) : null}
       <Input
         name="title"
         defaultValue={event.title}
@@ -86,7 +108,9 @@ function EditEventForm({
         <Input name="location" defaultValue={event.location ?? ""} />
       </Field>
       <div className="flex gap-2">
-        <Button type="submit">Save</Button>
+        <Button type="submit" disabled={pending}>
+          {pending ? "Saving…" : "Save"}
+        </Button>
         <Button type="button" variant="ghost" onClick={onDone}>
           Cancel
         </Button>

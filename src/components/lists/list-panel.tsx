@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useActionState } from "react";
 import {
   createItem,
@@ -9,6 +9,7 @@ import {
   renameList,
   saveAsTemplate,
   toggleItem,
+  updateItem,
   type ActionResult,
 } from "@/lib/lists/actions";
 import {
@@ -21,7 +22,78 @@ import { CheckIcon } from "@/components/ui/check-icon";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 
+async function updateItemAction(
+  _prev: ActionResult,
+  formData: FormData
+): Promise<ActionResult> {
+  await updateItem(formData);
+  return {};
+}
+
+function EditItemForm({
+  item,
+  onDone,
+}: {
+  item: ListItem;
+  onDone: () => void;
+}) {
+  const [state, formAction, pending] = useActionState(updateItemAction, {});
+  const prevPending = useRef(false);
+
+  useEffect(() => {
+    if (prevPending.current && !pending && !state?.error) {
+      onDone();
+    }
+    prevPending.current = pending;
+  }, [pending, state, onDone]);
+
+  return (
+    <form
+      action={formAction}
+      className="space-y-3 rounded-lg border border-border bg-background p-3"
+    >
+      <input type="hidden" name="id" value={item.id} />
+      {state?.error ? (
+        <p className="text-sm text-red-600 dark:text-red-400">{state.error}</p>
+      ) : null}
+      <Input name="name" defaultValue={item.name} required aria-label="Item name" />
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <Field label="Qty">
+          <Input name="quantity" defaultValue={item.quantity ?? ""} placeholder="e.g. 2" />
+        </Field>
+        <Field label="Category">
+          <Input
+            name="category"
+            defaultValue={item.category ?? ""}
+            list={`list-categories-edit-${item.id}`}
+            placeholder="Pick or type"
+          />
+          <datalist id={`list-categories-edit-${item.id}`}>
+            {CATEGORY_SUGGESTIONS.map((c) => (
+              <option key={c} value={c} />
+            ))}
+          </datalist>
+        </Field>
+      </div>
+      <div className="flex gap-2">
+        <Button type="submit" disabled={pending}>
+          {pending ? "Saving…" : "Save"}
+        </Button>
+        <Button type="button" variant="ghost" onClick={onDone}>
+          Cancel
+        </Button>
+      </div>
+    </form>
+  );
+}
+
 function ItemRow({ item }: { item: ListItem }) {
+  const [editing, setEditing] = useState(false);
+
+  if (editing) {
+    return <EditItemForm item={item} onDone={() => setEditing(false)} />;
+  }
+
   return (
     <div className="flex items-start gap-2 rounded-lg border border-border bg-background px-3 py-2">
       <form action={toggleItem}>
@@ -54,16 +126,26 @@ function ItemRow({ item }: { item: ListItem }) {
         ) : null}
       </div>
 
-      <form action={deleteItem}>
-        <input type="hidden" name="id" value={item.id} />
+      <div className="ml-auto flex shrink-0 items-center gap-1">
         <Button
-          type="submit"
-          variant="danger"
+          type="button"
+          variant="ghost"
+          onClick={() => setEditing(true)}
           className="px-2 font-mono text-[10px] uppercase tracking-[0.12em]"
         >
-          Delete
+          Edit
         </Button>
-      </form>
+        <form action={deleteItem}>
+          <input type="hidden" name="id" value={item.id} />
+          <Button
+            type="submit"
+            variant="danger"
+            className="px-2 font-mono text-[10px] uppercase tracking-[0.12em]"
+          >
+            Delete
+          </Button>
+        </form>
+      </div>
     </div>
   );
 }

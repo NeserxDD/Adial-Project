@@ -99,6 +99,25 @@ export async function deleteItem(formData: FormData): Promise<void> {
   revalidatePath("/");
 }
 
+export async function updateItem(formData: FormData): Promise<void> {
+  const { supabase } = await requireUser();
+
+  const id = String(formData.get("id") ?? "");
+  const name = String(formData.get("name") ?? "").trim();
+  if (!id || !name) return;
+
+  const quantity = String(formData.get("quantity") ?? "").trim() || null;
+  const category = String(formData.get("category") ?? "").trim() || null;
+
+  await supabase
+    .from("grocery_items")
+    .update({ name, quantity, category })
+    .eq("id", id);
+
+  revalidatePath("/lists");
+  revalidatePath("/");
+}
+
 async function copyItems(
   sourceListId: string,
   targetListId: string
